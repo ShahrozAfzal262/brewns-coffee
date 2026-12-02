@@ -129,13 +129,33 @@ export function BrewnsBag({ className = '', label = 'Slow Roast' }) {
 /* Distance (in drawing px) the print travels for one full turn of the cup. */
 const WRAP = 440
 
+/* Two cup sizes: the tall 12 oz cup (hero) and a short, wide 8 oz cup
+   (the city scene, like the reference). Only the body and print rows differ. */
+const CUP = {
+  tall: {
+    h: 440,
+    body: 'M40 96 L260 96 L238 408 Q150 424 62 408 Z',
+    logo: 196, reg: 168, house: 218, line1: 240, good1: 266, good2: 279,
+    line2: 326, vline: [336, 376], size: 358, brewed: [352, 364], label: '12 OZ',
+  },
+  short: {
+    h: 330,
+    body: 'M42 96 L258 96 L244 302 Q150 314 56 302 Z',
+    logo: 170, reg: 142, house: 190, line1: 205, good1: 224, good2: 236,
+    line2: 254, vline: [262, 292], size: 281, brewed: [275, 287], label: '8 OZ',
+  },
+}
+
 /* turn: how far the cup has spun on its own axis, in px of the 300-wide
    drawing; WRAP px is one full turn. 0 = logo facing front. The print is
-   drawn three times side by side so it wraps round without a gap. */
-export function BrewnsCup({ className = '', turn = 0 }) {
+   drawn three times side by side so it wraps round without a gap.
+   top: 0–1, how much of the lid's top we see (1 = looking down on it more).
+   short: use the short, wide cup. */
+export function BrewnsCup({ className = '', turn = 0, top = 0, short = false }) {
   const id = uid(useId())
+  const L = short ? CUP.short : CUP.tall
   const offset = ((((turn + WRAP / 2) % WRAP) + WRAP) % WRAP) - WRAP / 2
-  const body = 'M40 96 L260 96 L238 408 Q150 424 62 408 Z'
+  const body = L.body
   const band = 'M28 60 Q28 52 36 52 L264 52 Q272 52 272 60 L276 88 L280 92 Q280 98 274 98 L26 98 Q20 98 20 92 L24 88 Z'
 
   // The lid turns with the cup. Its sip hole travels round the top (front
@@ -144,12 +164,12 @@ export function BrewnsCup({ className = '', turn = 0 }) {
   const angle = (offset / WRAP) * Math.PI * 2
   const holeA = Math.PI + 1 + angle
   const holeX = 150 + 54 * Math.sin(holeA)
-  const holeY = 46 + 9 * Math.cos(holeA)
+  const holeY = 46 + (9 + top * 7) * Math.cos(holeA)
   const ridgeShift = ((offset % 12) + 12) % 12
   const ridges = Array.from({ length: 24 }, (_, i) => 18 + i * 12 + ridgeShift)
 
   return (
-    <svg className={className} viewBox="0 0 300 440" aria-label="brewns takeaway coffee cup" role="img">
+    <svg className={className} viewBox={`0 0 300 ${L.h}`} aria-label="brewns takeaway coffee cup" role="img">
       <defs>
         <linearGradient id={`${id}cyl`} x1="0" x2="1">
           <stop offset="0" stopColor="#000" stopOpacity="0.42" />
@@ -188,30 +208,30 @@ export function BrewnsCup({ className = '', turn = 0 }) {
       <g clipPath={`url(#${id}clip)`}>
         {[-1, 0, 1].map((k) => (
           <g key={k} transform={`translate(${offset + k * WRAP} 0)`}>
-            <text x="150" y="196" textAnchor="middle" fontSize="52" fill="#22263a" style={sans} letterSpacing="-2">
+            <text x="150" y={L.logo} textAnchor="middle" fontSize="52" fill="#22263a" style={sans} letterSpacing="-2">
               brewns
             </text>
-            <text x="236" y="168" fontSize="9" fill="#22263a" style={sans}>®</text>
-            <text x="150" y="218" textAnchor="middle" fontSize="9.5" fill="#3d4254" style={mono} letterSpacing="4.5">
+            <text x="236" y={L.reg} fontSize="9" fill="#22263a" style={sans}>®</text>
+            <text x="150" y={L.house} textAnchor="middle" fontSize="9.5" fill="#3d4254" style={mono} letterSpacing="4.5">
               COFFEE HOUSE
             </text>
             <g style={mono} fontSize="8" fill="#5a5f70" letterSpacing="0.6">
-              <text x="150" y="266" textAnchor="middle">GOOD COFFEE</text>
-              <text x="150" y="279" textAnchor="middle">GOOD MOOD</text>
-              <text x="108" y="358" textAnchor="middle">12 OZ</text>
-              <text x="194" y="352" textAnchor="middle">BREWED</text>
-              <text x="194" y="364" textAnchor="middle">DAILY</text>
+              <text x="150" y={L.good1} textAnchor="middle">GOOD COFFEE</text>
+              <text x="150" y={L.good2} textAnchor="middle">GOOD MOOD</text>
+              <text x="108" y={L.size} textAnchor="middle">{L.label}</text>
+              <text x="194" y={L.brewed[0]} textAnchor="middle">BREWED</text>
+              <text x="194" y={L.brewed[1]} textAnchor="middle">DAILY</text>
             </g>
             <g stroke="#a3a8b6" strokeWidth="0.8">
-              <line x1="84" y1="240" x2="216" y2="240" />
-              <line x1="70" y1="326" x2="230" y2="326" />
-              <line x1="150" y1="336" x2="150" y2="376" />
+              <line x1="84" y1={L.line1} x2="216" y2={L.line1} />
+              <line x1="70" y1={L.line2} x2="230" y2={L.line2} />
+              <line x1="150" y1={L.vline[0]} x2="150" y2={L.vline[1]} />
             </g>
           </g>
         ))}
         <rect x="0" y="96" width="300" height="26" fill={`url(#${id}rim)`} />
-        <rect x="0" y="0" width="300" height="440" fill={`url(#${id}cyl)`} />
-        <rect x="0" y="0" width="300" height="440" filter={`url(#${id}grain)`} opacity="0.08" style={{ mixBlendMode: 'multiply' }} />
+        <rect x="0" y="0" width="300" height={L.h} fill={`url(#${id}cyl)`} />
+        <rect x="0" y="0" width="300" height={L.h} filter={`url(#${id}grain)`} opacity="0.08" style={{ mixBlendMode: 'multiply' }} />
       </g>
 
       {/* lid */}
@@ -229,10 +249,10 @@ export function BrewnsCup({ className = '', turn = 0 }) {
         ))}
         <rect x="0" y="40" width="300" height="70" fill={`url(#${id}cyl)`} />
       </g>
-      <ellipse cx="150" cy="50" rx="114" ry="20" fill={`url(#${id}dome)`} />
-      <ellipse cx="150" cy="46" rx="86" ry="13" fill="none" stroke="#2a2b30" strokeWidth="2" />
+      <ellipse cx="150" cy="50" rx="114" ry={20 + top * 16} fill={`url(#${id}dome)`} />
+      <ellipse cx="150" cy="46" rx="86" ry={13 + top * 11} fill="none" stroke="#2a2b30" strokeWidth="2" />
       {/* sip hole, travelling round the top as the cup turns */}
-      <ellipse cx={holeX} cy={holeY} rx="17" ry="4.6" fill="#0c0c0f" stroke="#2c2d33" strokeWidth="1" />
+      <ellipse cx={holeX} cy={holeY} rx="17" ry={4.6 + top * 3.4} fill="#0c0c0f" stroke="#2c2d33" strokeWidth="1" />
       <g stroke="#000" strokeOpacity="0.45" strokeWidth="1">
         <line x1="30" y1="66" x2="270" y2="66" />
         <line x1="27" y1="76" x2="273" y2="76" />

@@ -36,9 +36,36 @@ function useTypewriter(words, start) {
         timer = setTimeout(step, 55)
       }
     }
-    timer = setTimeout(step, 700)
+    timer = setTimeout(step, 1200)
     return () => clearTimeout(timer)
   }, [words, start])
+  return text
+}
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*'
+
+/* When the target text changes, show random letters that settle one by one
+   (left to right) into the new text over ~450 ms. */
+function useScramble(target) {
+  const [text, setText] = useState(target)
+  useEffect(() => {
+    const start = performance.now()
+    const duration = 450
+    let frame
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration)
+      const settled = Math.floor(t * target.length)
+      let out = ''
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i]
+        out += i < settled || ch === ' ' ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+      }
+      setText(out)
+      if (t < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target])
   return text
 }
 
@@ -46,12 +73,14 @@ function HomePage({ ready }) {
   const heroRef = useRef(null)
   const word = useTypewriter(WORDS, ready)
 
-  // The label on the bag switches between roasts, like in the reference.
+  // The label on the bag switches between roasts; like the reference, the
+  // letters scramble for a moment before settling on the new name.
   const [labelIndex, setLabelIndex] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setLabelIndex((i) => (i + 1) % LABELS.length), 2600)
+    const t = setInterval(() => setLabelIndex((i) => (i + 1) % LABELS.length), 1800)
     return () => clearInterval(t)
   }, [])
+  const label = useScramble(LABELS[labelIndex])
 
   // While the hero scrolls out, the cup rocks left and right on its base.
   useEffect(() => {
@@ -111,35 +140,35 @@ function HomePage({ ready }) {
       <div className="hero__glow" />
 
       <div className="hero__copy">
-        <span className="hero__tag mono reveal-up" style={{ '--d': '0.1s' }}>
+        <span className="hero__tag mono reveal-up" style={{ '--d': '0.5s' }}>
           Specialty coffee house
         </span>
         <h1 className="hero__title">
-          <span className="line"><span style={{ '--d': '0.2s' }}>Coffee</span></span>
-          <span className="line"><span style={{ '--d': '0.3s' }}>For your</span></span>
+          <span className="line"><span style={{ '--d': '0.55s' }}>Coffee</span></span>
+          <span className="line"><span style={{ '--d': '0.65s' }}>For your</span></span>
         </h1>
         <div className="hero__script" aria-label={WORDS[0]}>
           {word}
           <i className="hero__caret" />
         </div>
-        <p className="hero__text reveal-up" style={{ '--d': '0.55s' }}>
+        <p className="hero__text reveal-up" style={{ '--d': '0.8s' }}>
           Carefully sourced beans and thoughtfully brewed to bring out the best in every cup.
         </p>
-        <a href="#menu" className="hero__link reveal-up" style={{ '--d': '0.65s' }}>
+        <a href="#menu" className="hero__link reveal-up" style={{ '--d': '0.9s' }}>
           Explore menu ↗
         </a>
       </div>
 
       <div className="hero__visual">
         <div className="hero__bag">
-          <BrewnsBag label={LABELS[labelIndex]} />
+          <BrewnsBag label={label} />
         </div>
         <div className="hero__cup">
           <BrewnsCup turn={cupTurn} />
         </div>
       </div>
 
-      <div className="hero__info mono reveal-up" style={{ '--d': '0.75s' }}>
+      <div className="hero__info mono reveal-up" style={{ '--d': '1.4s' }}>
         <div>
           <span>Open daily</span>
           <span>07:00 – 21:00</span>

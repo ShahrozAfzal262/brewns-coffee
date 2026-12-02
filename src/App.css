@@ -48,10 +48,24 @@ img {
   z-index: 100;
   background: var(--ink);
   color: #f1f2f6;
-  transition: transform 0.9s var(--ease-io);
+  transition: opacity 0.45s ease;
 }
-.preloader.is-leaving {
-  transform: translateY(-100%);
+/* last phase: the hero is already starting underneath, this fades away */
+.preloader.is-fade {
+  opacity: 0;
+  pointer-events: none;
+}
+/* after 100 the counter and logo go, the cup drains */
+.preloader__count,
+.preloader__logo {
+  transition: opacity 0.2s ease;
+}
+.preloader:not(.is-count) .preloader__count,
+.preloader:not(.is-count) .preloader__logo {
+  opacity: 0;
+}
+.preloader:not(.is-count) .preloader__fill {
+  transition: height 0.25s ease-out;
 }
 .preloader__count {
   position: absolute;
@@ -84,13 +98,12 @@ img {
   width: 128%;
   bottom: 58%;
   transform: translateY(-110vh) rotate(-14deg);
-  transition: transform 0.75s cubic-bezier(0.5, 0, 0.3, 1.25);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.75, 0);
 }
-.preloader__drop.is-dropped .preloader__bag {
+/* the bag drops onto the cup */
+.preloader.is-drop .preloader__bag,
+.preloader.is-fade .preloader__bag {
   transform: rotate(-4deg);
-}
-.preloader__drop.is-dropped .preloader__fill {
-  transition: height 0.6s var(--ease) 0.25s;
 }
 .preloader__bag svg {
   filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
@@ -130,6 +143,19 @@ img {
   color: #fff;
   mix-blend-mode: difference;
   transition: padding 0.4s var(--ease);
+}
+.nav__links,
+.nav__cta {
+  opacity: 0;
+  transition: opacity 0.5s ease 0.6s;
+}
+.nav.is-ready .nav__links,
+.nav.is-ready .nav__cta {
+  opacity: 1;
+}
+.nav__logo {
+  min-width: 5.2ch;
+  text-align: center;
 }
 .nav.is-scrolled {
   padding-block: 14px;
@@ -314,16 +340,19 @@ img {
 .hero__cup svg {
   filter: drop-shadow(20px 40px 40px rgba(0, 0, 0, 0.7));
 }
+.hero__bag svg,
+.hero__cup svg {
+  transform-origin: 50% 100%;
+}
 .is-ready .hero__bag svg {
   animation:
-    riseIn 1.4s var(--ease) 0.25s both,
-    float 7s ease-in-out 1.65s infinite;
+    landIn 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    float 7s ease-in-out 0.8s infinite;
 }
 .is-ready .hero__cup svg {
-  transform-origin: 50% 100%;
   animation:
-    riseIn 1.4s var(--ease) 0.45s both,
-    sway 4.5s ease-in-out 1.85s infinite;
+    landIn 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) 0.04s both,
+    sway 4.5s ease-in-out 0.85s infinite;
 }
 /* the cup rocks gently on its base on its own */
 @keyframes sway {
@@ -341,10 +370,11 @@ img {
     transform: rotate(4deg);
   }
 }
-@keyframes riseIn {
+/* starts small, low and to the right (where the preloader cup was) */
+@keyframes landIn {
   from {
-    opacity: 0;
-    transform: translateY(40vh) rotate(14deg);
+    opacity: 1;
+    transform: translate(12%, 14%) scale(0.42) rotate(6deg);
   }
   to {
     opacity: 1;
@@ -385,6 +415,14 @@ img {
 }
 .hero__info a:hover {
   color: #fff;
+}
+
+/* ---------- scroll motion blur (see useScrollBlur) ---------- */
+.is-scrolling .hero__copy,
+.is-scrolling .hero__visual,
+.is-scrolling .favorites__head,
+.is-scrolling .favorites__grid {
+  filter: url(#vblur);
 }
 
 /* ---------- favorites ---------- */

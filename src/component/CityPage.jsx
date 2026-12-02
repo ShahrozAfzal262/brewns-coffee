@@ -51,7 +51,8 @@ function CityScene() {
   const [titleRef, titleIn] = useInView(0.4)
   const [pinRef, q] = useScrollProgress()
 
-  // Cup: fixed slight lean, spins on its own axis with the scroll.
+  // Cup: stands in one place with a fixed slight lean and only spins on its
+  // own axis as you scroll (the logo and the lid turn round).
   const turn = 160 - t * 1200
 
   // Receipt prints over the first 60% of the pinned scroll.
