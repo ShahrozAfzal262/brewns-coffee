@@ -6,6 +6,8 @@ import HomePage from './component/HomePage.jsx'
 import ProductPage from './component/ProductPage.jsx'
 import CityPage from './component/CityPage.jsx'
 import { useScrollBlur } from './hooks/hooks.js'
+import { CartProvider } from './cart/CartContext.jsx'
+import CartDrawer from './cart/CartDrawer.jsx'
 
 function App() {
   // ready: the hero starts its entrance (while the preloader fades out on top)
@@ -17,7 +19,7 @@ function App() {
   useScrollBlur()
 
   return (
-    <>
+    <CartProvider>
       {/* vertical motion-blur filter, strength set while scrolling */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <filter id="vblur" x="0" y="-10%" width="100%" height="120%">
@@ -31,7 +33,8 @@ function App() {
         <ProductPage />
         <CityPage />
       </main>
-    </>
+      <CartDrawer />
+    </CartProvider>
   )
 }
 

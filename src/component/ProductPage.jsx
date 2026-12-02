@@ -1,14 +1,90 @@
+import { useState } from 'react'
 import { useEnterProgress, useInView } from '../hooks/hooks.js'
+import ProductDetail from './ProductDetail.jsx'
+
+const MILKS = [
+  { label: 'Whole', add: 0 },
+  { label: 'Oat', add: 0.5 },
+  { label: 'Almond', add: 0.5 },
+]
 
 const PRODUCTS = [
-  { no: '01', name: 'Flat White', price: '$3.80', img: '/images/flat-white.jpg' },
-  { no: '02', name: 'Cold Brew', price: '$4.20', img: '/images/cold-brew.jpg' },
-  { no: '03', name: 'Iced Matcha', price: '$4.75', img: '/images/iced-matcha.jpg', fit: 'matcha' },
-  { no: '04', name: 'Cinnamon Roll', price: '$3.50', img: '/images/cinnamon-roll.jpg' },
+  {
+    no: '01',
+    name: 'Flat White',
+    kind: 'Hot coffee',
+    price: 3.8,
+    img: '/images/flat-white.jpg',
+    desc: 'A double ristretto with a thin layer of silky steamed milk. Smaller and stronger than a latte, with the coffee in front.',
+    facts: [
+      ['Coffee', 'Slow Roast, Ethiopia Guji'],
+      ['Tastes like', 'Caramel, cacao, almond'],
+      ['Caffeine', 'Double shot'],
+    ],
+    sizes: [
+      { label: '8 oz', add: 0 },
+      { label: '12 oz', add: 0.6 },
+    ],
+    milks: MILKS,
+  },
+  {
+    no: '02',
+    name: 'Cold Brew',
+    kind: 'Iced coffee',
+    price: 4.2,
+    img: '/images/cold-brew.jpg',
+    desc: 'Steeped for 18 hours in cold water and served over ice. Low in acid, naturally sweet, and very easy to drink.',
+    facts: [
+      ['Coffee', 'Colombia Huila'],
+      ['Tastes like', 'Dark chocolate, cherry'],
+      ['Steep', '18 hours'],
+    ],
+    sizes: [
+      { label: 'Regular', add: 0 },
+      { label: 'Large', add: 0.8 },
+    ],
+    milks: [{ label: 'No milk', add: 0 }, ...MILKS.slice(1)],
+  },
+  {
+    no: '03',
+    name: 'Iced Matcha',
+    kind: 'Iced tea latte',
+    price: 4.75,
+    img: '/images/iced-matcha.jpg',
+    fit: 'matcha',
+    desc: 'Ceremonial-grade matcha whisked to order and poured over cold milk and ice. Grassy, creamy and gently sweet.',
+    facts: [
+      ['Matcha', 'Uji, Japan'],
+      ['Tastes like', 'Fresh grass, vanilla'],
+      ['Caffeine', 'Medium'],
+    ],
+    sizes: [
+      { label: 'Regular', add: 0 },
+      { label: 'Large', add: 0.8 },
+    ],
+    milks: [MILKS[1], MILKS[0], MILKS[2]].map((m, i) => ({ ...m, add: i === 0 ? 0 : m.add })),
+  },
+  {
+    no: '04',
+    name: 'Cinnamon Roll',
+    kind: 'Bakery',
+    price: 3.5,
+    img: '/images/cinnamon-roll.jpg',
+    desc: 'Baked here every morning at six. Soft brioche dough, brown sugar and cinnamon, finished with a vanilla glaze.',
+    facts: [
+      ['Baked', 'Daily, 06:00'],
+      ['Goes with', 'Flat White'],
+      ['Contains', 'Wheat, milk, egg'],
+    ],
+    extra: { label: 'Warm it up', add: 0 },
+  },
 ]
+
+const price = (n) => '$' + n.toFixed(2)
 
 function Favorites() {
   const [ref, inView] = useInView(0.2)
+  const [open, setOpen] = useState(null)
   return (
     <section id="menu" ref={ref} className={`favorites ${inView ? 'in' : ''}`}>
       <div className="favorites__head">
@@ -27,18 +103,30 @@ function Favorites() {
 
       <div className="favorites__grid">
         {PRODUCTS.map((p, i) => (
-          <article className="card" key={p.no} style={{ '--d': `${0.2 + i * 0.1}s` }}>
+          <button
+            type="button"
+            className="card"
+            key={p.no}
+            style={{ '--d': `${0.2 + i * 0.1}s` }}
+            onClick={() => setOpen(p)}
+            aria-label={`${p.name}, ${price(p.price)}. Open details`}
+          >
             <span className="card__no mono">{p.no}</span>
+            <span className="card__open mono" aria-hidden="true">
+              View +
+            </span>
             <div className={`card__art ${p.fit ? `card__art--${p.fit}` : ''}`}>
-              <img src={p.img} alt={p.name} loading="lazy" />
+              <img src={p.img} alt="" loading="lazy" />
             </div>
             <div className="card__meta mono">
               <span>{p.name}</span>
-              <span>{p.price}</span>
+              <span>{price(p.price)}</span>
             </div>
-          </article>
+          </button>
         ))}
       </div>
+
+      {open && <ProductDetail product={open} onClose={() => setOpen(null)} />}
     </section>
   )
 }

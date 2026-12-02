@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCart } from '../cart/cart.js'
 
 const LOGO = 'brewns'
 
@@ -7,6 +8,7 @@ const LOGO = 'brewns'
 function Navbar({ ready }) {
   const [scrolled, setScrolled] = useState(false)
   const [letters, setLetters] = useState(0)
+  const { count, setOpen } = useCart()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -38,9 +40,9 @@ function Navbar({ ready }) {
         {LOGO.slice(0, letters)}
         {letters === LOGO.length && <sup>®</sup>}
       </a>
-      <a href="#order" className="nav__cta mono">
-        Order online
-      </a>
+      <button type="button" className="nav__cta mono" onClick={() => setOpen(true)}>
+        {count > 0 ? `Your order (${count})` : 'Order online'}
+      </button>
     </header>
   )
 }
